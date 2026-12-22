@@ -50,6 +50,7 @@ import org.schabi.newpipe.extractor.stream.AudioStream
 import org.schabi.newpipe.extractor.stream.ContentAvailability
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
+import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.extractor.stream.VideoStream
 import kotlin.time.toKotlinInstant
 
@@ -307,8 +308,8 @@ class NewPipeMediaServiceRepository : MediaServiceRepository {
             likes = resp.likeCount,
             dislikes = dislikes,
             license = resp.licence,
-            hls = resp.hlsUrl,
-            dash = resp.dashMpdUrl,
+            hls = resp.hlsUrl?.ifBlank { null },
+            dash = resp.dashMpdUrl?.ifBlank { null },
             tags = resp.tags,
             metaInfo = resp.metaInfo.map {
                 MetaInfo(
@@ -359,6 +360,7 @@ class NewPipeMediaServiceRepository : MediaServiceRepository {
             // currently, isShortFormContent always seems to return false
             isShort = resp.isShortFormContent || (resp.videoStreams + resp.videoOnlyStreams)
                 .firstOrNull()?.let { it.height > it.width } ?: false,
+            livestream = resp.streamType == StreamType.LIVE_STREAM,
             serverAbrStreamingUrl = resp.serverAbrStreamingUrl,
             videoPlaybackUstreamerConfig = resp.ustreamerConfig,
         )
